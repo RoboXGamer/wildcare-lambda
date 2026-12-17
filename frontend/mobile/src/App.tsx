@@ -7,9 +7,15 @@ const apiBase =
   "https://hnhgrqhm2xjl2amch5o6i3ddqe0orsoe.lambda-url.ap-south-1.on.aws";
 
 async function request(path: string, options: RequestInit = {}) {
-  const response = await fetch(`${apiBase}${path}`, { ...options, credentials: "include", headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+  const url = `${apiBase}${path}`;
+  let response: Response;
+  try {
+    response = await fetch(url, { ...options, credentials: "include", headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
+  } catch {
+    throw new Error(`Cannot reach server at ${apiBase}. Check internet and rebuild the app with 'vite build && cap sync'.`);
+  }
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.message || body.error?.message || "Request failed. Please try again.");
+  if (!response.ok) throw new Error(body.message || body.error?.message || `Request failed (${response.status}). Please try again.`);
   return body.data ?? body;
 }
 

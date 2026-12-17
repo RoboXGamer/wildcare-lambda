@@ -11,9 +11,13 @@ const FRONTEND_URLS = (process.env.FRONTEND_URL || "")
   .filter(Boolean);
 const LAMBDA_URL =
   "https://hnhgrqhm2xjl2amch5o6i3ddqe0orsoe.lambda-url.ap-south-1.on.aws";
+// On Lambda, a local BETTER_AUTH_URL from .env (http://localhost:3000) would
+// break cookies/session on the installed app, so prefer the public URL there.
 const AUTH_BASE_URL =
-  process.env.BETTER_AUTH_URL ||
-  (process.env.AWS_LAMBDA_FUNCTION_NAME ? LAMBDA_URL : "http://localhost:3000");
+  process.env.AWS_LAMBDA_FUNCTION_NAME && !String(process.env.BETTER_AUTH_URL || "").startsWith("https://")
+    ? LAMBDA_URL
+    : process.env.BETTER_AUTH_URL ||
+      (process.env.AWS_LAMBDA_FUNCTION_NAME ? LAMBDA_URL : "http://localhost:3000");
 // Dashboard and Capacitor call the Lambda from another site, so Better Auth's
 // default SameSite=Lax cookie would be dropped on authenticated API requests.
 // Keep production safe by default; local HTTP-only backend development can opt
